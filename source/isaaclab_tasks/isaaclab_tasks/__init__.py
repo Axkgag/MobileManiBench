@@ -27,5 +27,12 @@ from .utils import import_packages
 # The blacklist is used to prevent importing configs from sub-packages
 # TODO(@ashwinvk): Remove pick_place from the blacklist once pinocchio from Isaac Sim is compatibility
 _BLACKLIST_PKGS = ["utils", ".mdp", "pick_place"]
+# 某些精简运行环境只需要注册特定任务，同时不具备其余任务的可选依赖。
+# 允许启动脚本按逗号分隔追加黑名单，避免无关任务在自动扫描期间阻塞目标任务。
+_BLACKLIST_PKGS.extend(
+    item.strip()
+    for item in os.environ.get("ISAACLAB_TASKS_EXTRA_BLACKLIST", "").split(",")
+    if item.strip()
+)
 # Import all configs in this package
 import_packages(__name__, _BLACKLIST_PKGS)

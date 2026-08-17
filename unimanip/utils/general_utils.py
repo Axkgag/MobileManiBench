@@ -4,7 +4,6 @@ import glob
 import json
 import tqdm
 import torch
-import decord
 import ffmpeg
 import shutil
 import random
@@ -21,10 +20,19 @@ import matplotlib.pyplot as plt
 from isaaclab.utils.io import *
 from scipy.spatial import cKDTree # type: ignore
 
+try:
+    import decord
+except ImportError:
+    # Isaac 闭环仿真不读取离线视频，因此不应被可选的视频解码依赖阻塞。
+    # 真正调用 load_video* 时会抛出包含安装提示的明确错误。
+    decord = None
+
 # locate project and asset folders
 PROJECT_DIR =  osp.dirname(osp.dirname(osp.dirname(osp.abspath(__file__))))
 CONTAINER_DIR = osp.join(osp.dirname(PROJECT_DIR), 'Container')
-ASSET_DIR = osp.join(osp.dirname(PROJECT_DIR), 'Assets')
+ASSET_DIR = os.environ.get(
+    'MOBILEMANIBENCH_ASSET_DIR', osp.join(osp.dirname(PROJECT_DIR), 'Assets')
+)
 LOG_DIR = osp.join(osp.dirname(PROJECT_DIR), 'Logs')
 SERVER = False
 
@@ -73,6 +81,8 @@ def save_image(img_dir, img):
 
 # load video length
 def load_video_length(video_dir):
+    if decord is None:
+        raise ImportError("load_video_length 需要可选依赖 decord，请先在当前环境安装 decord")
     video_reader = decord.VideoReader(video_dir)
     num_frames = len(video_reader)
     del video_reader
@@ -80,6 +90,8 @@ def load_video_length(video_dir):
 
 # load video as numpy array
 def load_video(video_dir, frame_index=None, sample_ratio=1.):
+    if decord is None:
+        raise ImportError("load_video 需要可选依赖 decord，请先在当前环境安装 decord")
     # load video
     video_reader = decord.VideoReader(video_dir)
     frame_number = len(video_reader)

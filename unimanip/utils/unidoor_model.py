@@ -1,5 +1,9 @@
-import pybullet
-import pybullet_data
+try:
+    import pybullet
+    import pybullet_data
+except ImportError:
+    pybullet = None
+    pybullet_data = None
 from xml.etree import ElementTree as ET
 from unimanip.utils.general_utils import *
 
@@ -66,6 +70,9 @@ class UniDoorObjModel:
         device: str, torch.Device, device for torch tensors
         """
         
+        if pybullet is None or pybullet_data is None:
+            raise ImportError("UniDoorObjModel 需要可选依赖 pybullet，请先在当前环境安装 pybullet")
+
         # init basic
         self.device = device
         self.num_envs = num_envs
