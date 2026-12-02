@@ -67,7 +67,11 @@ rtx.ambientOcclusion.enabled = false
 # Set the DLSS model
 rtx.post.dlss.execMode = 0 # can be 0 (Performance), 1 (Balanced), 2 (Quality), or 3 (Auto)
 
-# Avoids unnecessary GPU context initialization
+# Avoids unnecessary GPU context initialization. The inherited headless
+# experience enables multi-GPU automatically, so disable both switches here
+# before renderer/CUDA interop extensions start.
+renderer.multiGpu.enabled=false
+renderer.multiGpu.autoEnable=false
 renderer.multiGpu.maxGpuCount=1
 
 # Force synchronous rendering to improve training results
